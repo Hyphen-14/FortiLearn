@@ -1,0 +1,11 @@
+.git
+.gitignore
+.env
+node_modules
+vendor
+tests
+docs
+*.md
+storage/logs/*.log
+storage/private/courses/*
+!storage/private/courses/.gitignore

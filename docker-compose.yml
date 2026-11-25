@@ -1,0 +1,56 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fortilearn_app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8000}:80"
+    environment:
+      APP_NAME: "FortiLearn"
+      APP_ENV: "${APP_ENV:-production}"
+      APP_URL: "${DOCKER_APP_URL:-http://localhost:8000}"
+      DB_CONNECTION: "mysql"
+      DB_HOST: "db"
+      DB_PORT: "3306"
+      DB_DATABASE: "${DOCKER_DB_DATABASE:-fortilearn}"
+      DB_USERNAME: "${DOCKER_DB_USERNAME:-fortilearn_user}"
+      DB_PASSWORD: "${DOCKER_DB_PASSWORD:-FortiLearnDbPass2026!}"
+      ADMIN_SEED_EMAIL: "${ADMIN_SEED_EMAIL:-admin@fortilearn.local}"
+      ADMIN_SEED_PASSWORD: "${ADMIN_SEED_PASSWORD:-}"
+    volumes:
+      - fortilearn_storage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - fortilearn_net
+
+  db:
+    image: mysql:8.0
+    container_name: fortilearn_db
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DOCKER_MYSQL_ROOT_PASSWORD:-FortiLearnRootPass2026!}"
+      MYSQL_DATABASE: "${DOCKER_DB_DATABASE:-fortilearn}"
+      MYSQL_USER: "${DOCKER_DB_USERNAME:-fortilearn_user}"
+      MYSQL_PASSWORD: "${DOCKER_DB_PASSWORD:-FortiLearnDbPass2026!}"
+    volumes:
+      - fortilearn_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${DOCKER_MYSQL_ROOT_PASSWORD:-FortiLearnRootPass2026!}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - fortilearn_net
+
+volumes:
+  fortilearn_mysql_data:
+  fortilearn_storage:
+
+networks:
+  fortilearn_net:
+    driver: bridge
