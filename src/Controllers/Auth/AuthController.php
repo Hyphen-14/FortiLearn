@@ -190,7 +190,7 @@ final class AuthController
 
         $now = date('Y-m-d H:i:s');
         $initialBalance = $role === 'student' ? 200000.00 : 0.00;
-        $hashedPassword = password_hash($password, PASSWORD_BCRYPT, ['cost' => 10]);
+        $hashedPassword = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
 
         $userId = Database::insert(
             'INSERT INTO users (name, email, password, role, balance, free_course_credits, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, 1, ?, ?)',
