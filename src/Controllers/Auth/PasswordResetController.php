@@ -122,7 +122,7 @@ final class PasswordResetController
                 ->withInput(['email' => $email]);
         }
 
-        $newHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 10]);
+        $newHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
         $newRemember = Validator::randomAlnum(60);
         $now = date('Y-m-d H:i:s');
 
